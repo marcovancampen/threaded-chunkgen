@@ -1,6 +1,8 @@
 package com.marko.threadedchunkgen.feature;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.math.OctahedralGroup;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.ChunkPos;
@@ -21,6 +23,14 @@ public final class ParallelFeatureExecutor {
             .toArray(ReentrantLock[]::new);
 
     private static final int MAX_TRYLOCK_ATTEMPTS = 5;
+
+    static {
+        // Pre-populate OctahedralGroup.rotatedDirections before parallel structure generation starts
+        // to avoid a vanilla race condition that can return null Direction values.
+        for (OctahedralGroup group : OctahedralGroup.values()) {
+            group.rotate(Direction.NORTH);
+        }
+    }
 
     private ParallelFeatureExecutor() {}
 
